@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splunk Website Cloner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color:rgb(42, 44, 46);
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        .warning {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-group input {
+            margin-right: 8px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .tabs {
+            display: flex;
+            margin-top: 30px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+            margin-right: 5px;
+            border-radius: 4px 4px 0 0;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .tab:hover {
+            background-color: #e9e9e9;
+        }
+        .tab.active {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+            color: #3498db;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .result {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        #preview {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .download-btn {
+            background-color: #27ae60;
+            margin-top: 15px;
+            display: none;
+        }
+        .download-btn:hover {
+            background-color: #219653;
+        }
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.loading {
+            background-color: #e9ecef;
+            color: #495057;
+            border: 1px solid #ced4da;
+        }
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: #3498db;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .resource-list {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .resource-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+        .resource-item:last-child {
+            border-bottom: none;
+        }
+        .resource-type {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .type-css {
+            background-color: #e1f5fe;
+            color: #0288d1;
+        }
+        .type-js {
+            background-color: #fff8e1;
+            color: #ffa000;
+        }
+        .type-img {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Splunk Website Cloner</h1>
+            <p class="subtitle">Extract HTML, CSS, and JavaScript from websites for educational purposes</p>
+        </header>
+        
+        <div class="warning">
+            <p><strong>Important:</strong> This tool is for educational purposes only. Please respect copyright laws and website terms of service. Only use this tool on websites you have permission to clone or for personal learning.</p>
+        </div>
+        
+        <div class="form-group">
+            <label for="url">Website URL:</label>
+            <input type="text" id="url" placeholder="https://example.com" />
+        </div>
+        
+        <div class="options">
+            <div class="checkbox-group">
+                <input type="checkbox" id="extract-css" checked />
+                <label for="extract-css">Extract CSS</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="extract-js" checked />
+                <label for="extract-js">Extract JavaScript</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="extract-images" />
+                <label for="extract-images">List Images</label>
+            </div>
+        </div>
+        
+        <button id="clone-btn">Clone Website</button>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="html">HTML</div>
+            <div class="tab" data-tab="css">CSS</div>
+            <div class="tab" data-tab="js">JavaScript</div>
+            <div class="tab" data-tab="resources">Resources</div>
+            <div class="tab" data-tab="preview">Preview</div>
+        </div>
+        
+        <div id="html-content" class="tab-content active">
+            <div class="result" id="html-result">
+                <p>The HTML content will appear here after cloning.</p>
+            </div>
+            <button id="download-html" class="download-btn">Download HTML</button>
+        </div>
+        
+        <div id="css-content" class="tab-content">
+            <div class="result" id="css-result">
+                <p>The CSS content will appear here after cloning.</p>
+            </div>
+            <button id="download-css" class="download-btn">Download CSS</button>
+        </div>
+        
+        <div id="js-content" class="tab-content">
+            <div class="result" id="js-result">
+                <p>The JavaScript content will appear here after cloning.</p>
+            </div>
+            <button id="download-js" class="download-btn">Download JavaScript</button>
+        </div>
+        
+        <div id="resources-content" class="tab-content">
+            <div id="resources-list" class="resource-list">
+                <p style="padding: 15px;">Resource links will appear here after cloning.</p>
+            </div>
+        </div>
+        
+        <div id="preview-content" class="tab-content">
+            <iframe id="preview" sandbox="allow-same-origin"></iframe>
+        </div>
+        
+        <div class="footer">
+            <p>Created for educational purposes only. Use responsibly.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const cloneBtn = document.getElementById('clone-btn');
+            const urlInput = document.getElementById('url');
+            const htmlResult = document.getElementById('html-result');
+            const cssResult = document.getElementById('css-result');
+            const jsResult = document.getElementById('js-result');
+            const resourcesList = document.getElementById('resources-list');
+            const previewFrame = document.getElementById('preview');
+            const statusDiv = document.getElementById('status');
+            const extractCss = document.getElementById('extract-css');
+            const extractJs = document.getElementById('extract-js');
+            const extractImages = document.getElementById('extract-images');
+            const downloadHtmlBtn = document.getElementById('download-html');
+            const downloadCssBtn = document.getElementById('download-css');
+            const downloadJsBtn = document.getElementById('download-js');
+            
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // Clone button click handler
+            cloneBtn.addEventListener('click', async function() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showStatus('Please enter a valid URL', 'error');
+                    return;
+                }
+                
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    showStatus('URL must start with http:// or https://', 'error');
+                    return;
+                }
+                
+                // Reset results
+                htmlResult.innerHTML = '';
+                cssResult.innerHTML = '';
+                jsResult.innerHTML = '';
+                resourcesList.innerHTML = '';
+                previewFrame.src = '';
+                
+                // Hide download buttons
+                downloadHtmlBtn.style.display = 'none';
+                downloadCssBtn.style.display = 'none';
+                downloadJsBtn.style.display = 'none';
+                
+                // Show loading status
+                showStatus('<div class="loader"></div> Fetching website content...', 'loading');
+                
+                try {
+                    // Using a CORS proxy to avoid CORS issues
+                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                    const response = await fetch(proxyUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    
+                    const html = await response.text();
+                    
+                    // Parse the HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Extract and display HTML
+                    const prettyHtml = formatHtml(html);
+                    htmlResult.innerHTML = `<pre>${escapeHtml(prettyHtml)}</pre>`;
+                    downloadHtmlBtn.style.display = 'block';
+                    
+                    // Extract CSS if option is checked
+                    if (extractCss.checked) {
+                        const cssLinks = Array.from(doc.querySelectorAll('link[rel="stylesheet"]'));
+                        const styleElements = Array.from(doc.querySelectorAll('style'));
+                        
+                        let allCss = '';
+                        
+                        // Get external CSS
+                        for (const link of cssLinks) {
+                            try {
+                                const cssUrl = new URL(link.href, url).href;
+                                const cssResponse = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(cssUrl)}`);
+                                if (cssResponse.ok) {
+                                    const cssText = await cssResponse.text();
+                                    allCss += `/* From ${cssUrl} */\n${cssText}\n\n`;
+                                    
+                                    // Add to resources list
+                                    addResourceItem(cssUrl, 'css');
+                                }
+                            } catch (error) {
+                                console.error('Error fetching CSS:', error);
+                            }
+                        }
+                        
+                        // Get inline CSS
+                        styleElements.forEach(style => {
+                            allCss += `/* Inline style */\n${style.textContent}\n\n`;
+                        });
+                        
+                        cssResult.innerHTML = `<pre>${escapeHtml(allCss)}</pre>`;
+                        downloadCssBtn.style.display = 'block';
+                    }
+                    
+                    // Extract JavaScript if option is checked
+                    if (extractJs.checked) {
+                        const scriptElements = Array.from(doc.querySelectorAll('script[src]'));
+                        const inlineScripts = Array.from(doc.querySelectorAll('script:not([src])'));
+                        
+                        let allJs = '';
+                        
+                        // Get external JS
+                        for (const script of scriptElements) {
+                            try {
+                                const jsUrl = new URL(script.src, url).href;
+                                const jsResponse = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(jsUrl)}`);
+                                if (jsResponse.ok) {
+                                    const jsText = await jsResponse.text();
+                                    allJs += `// From ${jsUrl}\n${jsText}\n\n`;
+                                    
+                                    // Add to resources list
+                                    addResourceItem(jsUrl, 'js');
+                                }
+                            } catch (error) {
+                                console.error('Error fetching JavaScript:', error);
+                            }
+                        }
+                        
+                        // Get inline JS
+                        inlineScripts.forEach(script => {
+                            if (script.textContent.trim()) {
+                                allJs += `// Inline script\n${script.textContent}\n\n`;
+                            }
+                        });
+                        
+                        jsResult.innerHTML = `<pre>${escapeHtml(allJs)}</pre>`;
+                        downloadJsBtn.style.display = 'block';
+                    }
+                    
+                    // Extract images if option is checked
+                    if (extractImages.checked) {
+                        const images = Array.from(doc.querySelectorAll('img'));
+                        
+                        if (images.length > 0) {
+                            images.forEach(img => {
+                                if (img.src) {
+                                    try {
+                                        const imgUrl = new URL(img.src, url).href;
+                                        addResourceItem(imgUrl, 'img');
+                                    } catch (error) {
+                                        console.error('Error with image URL:', error);
+                                    }
+                                }
+                            });
+                        } else {
+                            resourcesList.innerHTML += '<div class="resource-item">No images found</div>';
+                        }
+                    }
+                    
+                    // Create a blob for the preview
+                    const blob = new Blob([html], { type: 'text/html' });
+                    const blobUrl = URL.createObjectURL(blob);
+                    previewFrame.src = blobUrl;
+                    
+                    // Show success status
+                    showStatus('Website cloned successfully!', 'success');
+                    
+                } catch (error) {
+                    showStatus(`Error: ${error.message}`, 'error');
+                    console.error('Error fetching the website:', error);
+                }
+            });
+            
+            // Download button handlers
+            downloadHtmlBtn.addEventListener('click', function() {
+                const html = htmlResult.querySelector('pre').textContent;
+                downloadFile(html, 'cloned-site.html', 'text/html');
+            });
+            
+            downloadCssBtn.addEventListener('click', function() {
+                const css = cssResult.querySelector('pre').textContent;
+                downloadFile(css, 'styles.css', 'text/css');
+            });
+            
+            downloadJsBtn.addEventListener('click', function() {
+                const js = jsResult.querySelector('pre').textContent;
+                downloadFile(js, 'scripts.js', 'application/javascript');
+            });
+            
+            // Helper function to escape HTML for display
+            function escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+            
+            // Helper function to format HTML
+            function formatHtml(html) {
+                let formatted = '';
+                let indent = 0;
+                const tab = '    '; // 4 spaces
+                
+                html.split(/>[\s\r\n]*</).forEach(function(element) {
+                    if (element.match(/^\/(\w+)/)) {
+                        indent--;
+                    }
+                    
+                    formatted += tab.repeat(indent) + '<' + element + '>\n';
+                    
+                    if (element.match(/^(\w+)(?:[\s\S]*?)(?:\/>|<\/\1>)?$/)) {
+                        indent++;
+                    }
+                });
+                
+                return formatted.substring(0, formatted.length - 1);
+            }
+            
+            // Helper function to show status messages
+            function showStatus(message, type) {
+                statusDiv.innerHTML = message;
+                statusDiv.className = 'status ' + type;
+                statusDiv.style.display = 'block';
+                
+                if (type !== 'loading') {
+                    setTimeout(() => {
+                        statusDiv.style.display = 'none';
+                    }, 5000);
+                }
+            }
+            
+            // Helper function to add resource items to the list
+            function addResourceItem(url, type) {
+                const typeLabel = {
+                    'css': 'CSS',
+                    'js': 'JS',
+                    'img': 'IMG'
+                }[type];
+                
+                const item = document.createElement('div');
+                item.className = 'resource-item';
+                item.innerHTML = `
+                    <span class="resource-type type-${type}">${typeLabel}</span>
+                    <a href="${url}" target="_blank">${url}</a>
+                `;
+                
+                resourcesList.appendChild(item);
+            }
+            
+            // Helper function to download files
+            function downloadFile(content, fileName, contentType) {
+                const a = document.createElement('a');
+                const file = new Blob([content], { type: contentType });
+                a.href = URL.createObjectURL(file);
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            }
+        });
+    </script>
+</body>
+</html>
